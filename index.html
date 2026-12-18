@@ -22,6 +22,20 @@ a{color:#0E0E0E}a:hover{color:#444}
 .fq summary::after{content:"+";position:absolute;right:16px;top:50%;margin-top:-16px;width:32px;height:32px;border-radius:50%;background:#FFD23F;text-align:center;line-height:32px;font-size:20px}
 .fq details[open] summary::after{content:"−"}
 @media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
+@keyframes mq{to{transform:translateX(-50%)}}
+@keyframes fl{0%,100%{translate:0 0}50%{translate:0 -10px}}
+@keyframes glow{0%,100%{box-shadow:0 10px 24px rgba(255,190,0,.35)}50%{box-shadow:0 12px 40px rgba(255,190,0,.8)}}
+.mq-t{display:inline-block;animation:mq 40s linear infinite}
+.fl{animation:fl 5s ease-in-out infinite}
+.pulse{animation:glow 2.6s ease-in-out infinite}
+.btn{transition:transform .2s ease,background .2s ease}
+.btn:hover{transform:translateY(-3px)}
+.rv{opacity:0;translate:0 28px;transition:opacity .7s ease,translate .7s ease}
+.rv.in{opacity:1;translate:0 0}
+.mk-a{background-size:0% 100%;background-repeat:no-repeat;transition:background-size 1s ease .25s}
+.mk-a.in{background-size:100% 100%}
+.hv{transition:opacity .7s ease,translate .7s ease,transform .25s ease,box-shadow .25s ease}
+.hv:hover{transform:translateY(-4px);box-shadow:0 18px 40px rgba(0,0,0,.16)}
 </style>
 <style>html{scroll-behavior:smooth}</style>
 </head>
@@ -317,5 +331,28 @@ a{color:#0E0E0E}a:hover{color:#444}
 </div>
 </footer>
 </div>
+<script>
+(()=>{
+if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+const st=[...document.querySelectorAll('div')].find(d=>!d.children.length&&d.textContent.startsWith('СТРАТСЕССИЯ 2027 ·'));
+if(st){const t=st.textContent.trim();st.textContent='';const s=document.createElement('span');s.className='mq-t';s.textContent=(t+' · ').repeat(2);st.appendChild(s);}
+document.querySelectorAll('header [style*="position: absolute"][style*="background: #fff"]').forEach((e,i)=>{e.classList.add('fl');e.style.animationDelay=(i*.8)+'s'});
+document.querySelectorAll('a.btn').forEach(b=>b.classList.add('pulse'));
+const hero=document.querySelector('header .w > div');
+if(hero)[...hero.children].forEach((c,i)=>{c.classList.add('rv');setTimeout(()=>c.classList.add('in'),150+i*120)});
+const groups=[];
+document.querySelectorAll('section .w > *').forEach(el=>{
+  const cs=getComputedStyle(el);
+  if((cs.display==='flex'||cs.display==='grid')&&el.children.length>=3){groups.push([...el.children])}else{groups.push([el])}
+});
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){const el=e.target;setTimeout(()=>el.classList.add('in'),+el.dataset.d||0);io.unobserve(el)}}),{threshold:.12});
+groups.forEach(g=>g.forEach((el,i)=>{el.classList.add('rv');el.dataset.d=i*90;io.observe(el);
+  const cs=getComputedStyle(el);if(cs.borderRadius!=='0px'&&el.children.length&&g.length>=3)el.classList.add('hv');}));
+document.querySelectorAll('.mk').forEach(m=>{m.classList.add('mk-a');io.observe(m)});
+const cnt=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;cnt.unobserve(e.target);const el=e.target,m=el.textContent.match(/^([\d,]+)\s*млн$/);if(!m)return;const end=parseFloat(m[1].replace(',','.')),dec=m[1].includes(',')?1:0,t0=performance.now();
+  const step=now=>{const k=Math.min(1,(now-t0)/1200),v=end*(1-Math.pow(1-k,3));el.textContent=v.toFixed(dec).replace('.',',')+' млн';if(k<1)requestAnimationFrame(step)};requestAnimationFrame(step)}),{threshold:.5});
+document.querySelectorAll('section b').forEach(b=>{if(/^[\d,]+\s*млн$/.test(b.textContent.trim()))cnt.observe(b)});
+})();
+</script>
 </body>
 </html>
