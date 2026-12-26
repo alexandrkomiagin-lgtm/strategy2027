@@ -13,7 +13,7 @@
   }
   function widget(){return new Promise(function(ok,no){if(window.cp)return ok();var s=document.createElement('script');s.src='https://widget.cloudpayments.ru/bundles/cloudpayments.js';s.onload=ok;s.onerror=no;document.head.appendChild(s)})}
   function paid(form,r){
-    if(r.link){done(form,'Оплата прошла','Сейчас откроется Telegram-бот. В нём ответишь на четыре вопроса и получишь ссылку в закрытый канал.',[{text:'Перейти в бот',href:r.link}]);setTimeout(function(){location.href=r.link},2500)}
+    if(r.link){done(form,'Оплата прошла','Сейчас откроется Telegram-бот. В нём кнопка в закрытый канал стратсессии.',[{text:'Перейти в бот',href:r.link}]);setTimeout(function(){location.href=r.link},2500)}
     else done(form,'Оплата прошла','Место за тобой. Команда Александра напишет тебе и пришлёт доступ в закрытый канал.');
   }
   function pay(form,r,who){
