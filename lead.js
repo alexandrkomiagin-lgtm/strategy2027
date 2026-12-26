@@ -17,6 +17,7 @@
     else done(form,'Оплата прошла','Место за тобой. Команда Александра напишет тебе и пришлёт доступ в закрытый канал.');
   }
   function pay(form,r,who){
+    if(r.pay.url&&q.get('w')!=='1'){done(form,'Открываем страницу оплаты','Если она не открылась сама, нажми на кнопку.',[{text:'Перейти к оплате',href:r.pay.url}]);location.href=r.pay.url;return}
     var again=function(t){done(form,t,'Заявка сохранена, место закрепится после оплаты.',[{text:'Оплатить участие',go:function(){pay(form,r,who)}}])};
     again('Осталось оплатить участие');
     widget().then(function(){
@@ -51,6 +52,18 @@
       .catch(function(){btn.disabled=false;btn.innerHTML=txt;msg.textContent='Заявка не отправилась. Попробуй ещё раз или напиши на info@aleksandrkomyagin.ru.'});
     });
   });
-  // Ссылка на оплату из бота: ?pay=<номер заявки>
-  if(q.get('pay')&&forms.length){var f=forms[forms.length-1];fetch(API+'/status?id='+encodeURIComponent(q.get('pay'))).then(function(r){return r.json()}).then(function(r){if(!r.ok)return;if(r.paid)paid(f,r);else if(r.pay)done(f,'Осталось оплатить участие','Заявка сохранена, место закрепится после оплаты.',[{text:'Оплатить участие',go:function(){pay(f,r)}}])}).catch(function(){})}
+  // Возврат со страницы оплаты и ссылка из бота: ?pay=<номер заявки>, ok=1 после успешной оплаты
+  var id=q.get('pay');
+  if(id&&forms.length){
+    var f=forms[forms.length-1],n=0,ok=q.get('ok');
+    var show=function(){f.parentNode.scrollIntoView({block:'center'})};
+    done(f,ok==='1'?'Проверяем оплату':'Осталось оплатить участие',ok==='1'?'Это займёт несколько секунд.':'Загружаем твою заявку.');show();addEventListener('load',show);
+    var ask=function(){fetch(API+'/status?id='+encodeURIComponent(id)).then(function(r){return r.json()}).then(function(r){
+      if(!r.ok){f.style.display='';f.nextElementSibling.hidden=true;return}
+      if(r.paid)return paid(f,r);
+      if(ok==='1'&&n++<8)return setTimeout(ask,2500);
+      if(ok==='1')return done(f,'Оплата обрабатывается','Банк ещё подтверждает платёж. Перейди в бот, он напишет, как только оплата придёт.',r.link?[{text:'Перейти в бот',href:r.link}]:[]);
+      done(f,ok==='0'?'Оплата не прошла':'Осталось оплатить участие','Заявка сохранена, место закрепится после оплаты.',r.pay?[{text:'Перейти к оплате',go:function(){pay(f,r)}}]:[]);
+    }).catch(function(){if(n++<8)setTimeout(ask,2500)})};ask();
+  }
 })();
