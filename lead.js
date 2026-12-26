@@ -22,7 +22,7 @@
     widget().then(function(){
       var p=r.pay,w=new cp.CloudPayments(),o={publicTerminalId:p.publicId,publicId:p.publicId,description:p.description,amount:p.amount,currency:p.currency,paymentSchema:'Single',externalId:p.invoiceId,invoiceId:p.invoiceId,accountId:p.invoiceId,skin:'modern',autoClose:3};
       if(who){o.receiptEmail=who.email;o.email=who.email;o.userInfo={accountId:p.invoiceId,email:who.email,phone:'+'+who.phone,firstName:who.name}}
-      if(w.start){var fin=0,h=function(x){if(fin)return;if(x&&x.status==='success'){fin=1;paid(form,r)}else again('Оплата не завершена')};w.oncomplete=h;var pr=w.start(o);if(pr&&pr.then)pr.then(h,function(){again('Оплата не завершена')})}
+      if(w.start){var fin=0,h=function(x){if(fin)return;if(x&&x.status==='success'){fin=1;fetch(API+'/status?id='+p.invoiceId).catch(function(){});paid(form,r)}else again('Оплата не завершена')};w.oncomplete=h;var pr=w.start(o);if(pr&&pr.then)pr.then(h,function(){again('Оплата не завершена')})}
       else w.pay('charge',o,{onSuccess:function(){paid(form,r)},onFail:function(){again('Оплата не завершена')}});
     }).catch(function(){again('Окно оплаты не открылось')});
   }
