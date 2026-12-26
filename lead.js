@@ -3,6 +3,8 @@
 (function(){
   var API='https://bot-production-e0baa4fe.up.railway.app',SHEET='https://script.google.com/macros/s/AKfycbygZSJhhqDF1fWEisZyGPFcMhgHQu8iSNvkGVp2Xecicusv0Ql40SAWGBj7uzgO7DNGyw/exec';
   var forms=[].slice.call(document.querySelectorAll('form.lead')),q=new URLSearchParams(location.search);
+  // Реферальная ссылка ?ref=код: помним, пока человек не оставит заявку
+  var ref=q.get('ref')||'';try{if(/^[a-z0-9]{6}$/.test(ref))localStorage.setItem('ss_ref',ref);else ref=localStorage.getItem('ss_ref')||''}catch(e){}
   function clean(v){return String(v).trim().replace(/^[=+\-@\s]+/,'')}
   function done(form,title,text,btns){
     var d=form.nextElementSibling;form.style.display='none';d.hidden=false;
@@ -42,7 +44,7 @@
       if(bad.length){bad.forEach(function(b){b[0].classList.add('bad')});msg.textContent=bad[0][1];bad[0][0].focus();return}
       var who={name:clean(el.name.value),phone:ph,email:clean(el.email.value)},site=location.origin+location.pathname;
       btn.disabled=true;btn.textContent='Отправляем…';
-      fetch(API+'/lead',{method:'POST',body:JSON.stringify({name:who.name,phone:'+'+who.phone,email:who.email,offer:true,pd:true,news:el.news.checked,site:site,probe:q.get('probe')==='1'})})
+      fetch(API+'/lead',{method:'POST',body:JSON.stringify({name:who.name,phone:'+'+who.phone,email:who.email,offer:true,pd:true,news:el.news.checked,site:site,probe:q.get('probe')==='1',ref:ref})})
       .then(function(r){if(!r.ok)throw 0;return r.json()})
       .catch(function(){return fetch(SHEET,{method:'POST',body:JSON.stringify({name:who.name,phone:who.phone,email:who.email,offerAgreement:true,personalDataAgreement:true,mailingAgreement:el.news.checked,mediaAgreement:false,source:'Стратсессия 8-10 января | '+site})}).then(function(r){if(!r.ok)throw 0;return {}})})
       .then(function(r){
