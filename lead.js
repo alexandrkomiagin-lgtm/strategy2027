@@ -8,7 +8,7 @@
     var d=form.nextElementSibling;form.style.display='none';d.hidden=false;
     d.querySelector('.ft').textContent=title;d.querySelector('.dt').textContent=text;
     var a=d.querySelector('.da');a.innerHTML='';
-    (btns||[]).forEach(function(b){var e=document.createElement(b.href?'a':'button');e.className='btn red big';e.textContent=b.text;if(b.href)e.href=b.href;else{e.type='button';e.onclick=b.go}a.appendChild(e)});
+    (btns||[]).forEach(function(b){var e=document.createElement(b.href?'a':'button');e.className='btn btnf';e.textContent=b.text;if(b.href)e.href=b.href;else{e.type='button';e.onclick=b.go}a.appendChild(e)});
     d.focus({preventScroll:true});
   }
   function widget(){return new Promise(function(ok,no){if(window.cp)return ok();var s=document.createElement('script');s.src='https://widget.cloudpayments.ru/bundles/cloudpayments.js';s.onload=ok;s.onerror=no;document.head.appendChild(s)})}
